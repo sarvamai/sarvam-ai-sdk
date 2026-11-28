@@ -1,16 +1,19 @@
 import { z } from "zod";
 
 /**
- * - `saaras:v3`: State-of-the-art model with 23-language support and flexible output formats.
- *   Supports multiple modes via the mode parameter: transcribe, translate, verbatim, translit, codemix.
+ * - `saaras:v4`: Latest and recommended model (23-language support, key terms, word-level
+ *   timestamps). Supports multiple modes via the mode parameter: transcribe, translate,
+ *   verbatim, translit, codemix.
+ * - `saaras:v3`: Previous model, still available. No key terms and no word-level timestamps.
  */
-export type TranscriptionModelId = "saaras:v3" | (string & {});
+export type TranscriptionModelId = "saaras:v3" | "saaras:v4" | (string & {});
 
 export const transcriptionProviderOptionsSchema = z.object({
 	mode: z
 		.enum(["transcribe", "translate", "verbatim", "translit", "codemix"])
 		.nullish(),
 	with_timestamps: z.boolean().nullish(),
+	timestamp_granularity: z.enum(["segment", "word"]).nullish(),
 });
 
 export type TranscriptionSettings<
@@ -31,11 +34,19 @@ export type TranscriptionSettings<
 	 */
 	mode?: "transcribe" | "translate" | "verbatim" | "translit" | "codemix";
 	/**
-	 * Chunk-level timestamp support.
-	 * Provides start and end times for each segment of text.
-	 * Useful for subtitle alignment and audio navigation.
+	 * Legacy chunk-level timestamp support.
+	 * Provides start and end times for each segment of text in a `timestamps` object of
+	 * parallel lists. Superseded by `timestamp_granularity` and due to be deprecated.
 	 */
 	with_timestamps?: boolean;
+	/**
+	 * Timestamp format to return.
+	 * - `segment`: a `segments` list, one entry per audio chunk. Works on every model and mode.
+	 * - `word`: a `words` list, one entry per word (a word that could not be timed has
+	 *   `null` start and end). Supported by `saaras:v4` only, in `transcribe`, `codemix`,
+	 *   `verbatim` and `translit` — any other model or mode returns a `400`.
+	 */
+	timestamp_granularity?: "segment" | "word";
 };
 
 export const transcriptionResponseSchema = z.object({
@@ -49,6 +60,24 @@ export const transcriptionResponseSchema = z.object({
 			start_time_seconds: z.array(z.number()),
 			end_time_seconds: z.array(z.number()),
 		})
+		.nullish(),
+	words: z
+		.array(
+			z.object({
+				text: z.string(),
+				start: z.number().nullish(),
+				end: z.number().nullish(),
+			}),
+		)
+		.nullish(),
+	segments: z
+		.array(
+			z.object({
+				text: z.string(),
+				start: z.number().nullish(),
+				end: z.number().nullish(),
+			}),
+		)
 		.nullish(),
 	diarized_transcript: z
 		.object({

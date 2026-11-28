@@ -3,9 +3,11 @@ import { z } from "zod";
 /**
  * Specifies the speech generation model to use.
  *
- * - `bulbul:v3`: Latest model with improved quality, 30+ voices, and temperature control
+ * - `bulbul:v4-flash`: Latest model — low latency, 200+ persona voices (`<name>_<language>_<style>`).
+ * - `bulbul:v3`: Previous model with short speaker names (`shubh`, `priya`). Reaches end of
+ *   life on Voice Agents on 2026-11-30; still served by the TTS API.
  */
-export type SpeechModelId = "bulbul:v3" | (string & {});
+export type SpeechModelId = "bulbul:v3" | "bulbul:v4-flash" | (string & {});
 
 export const SpeakerSchema = z.enum([
 	// male
