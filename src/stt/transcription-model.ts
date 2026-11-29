@@ -151,6 +151,10 @@ export class SarvamTranscriptionModel implements TranscriptionModelV3 {
 					transcript: response.transcript,
 					language_code: response.language_code,
 					language_probability: response.language_probability,
+					// Present only when timestamp_granularity is set; entries keep
+					// their null start/end when the API could not time them.
+					words: response.words ?? undefined,
+					segments: response.segments ?? undefined,
 				},
 			},
 			response: {
