@@ -73,6 +73,27 @@ const { text } = await generateText({
 
 `reasoning_effort` accepts `"none"`, `"low"`, `"medium"`, `"high"`, and `"max"`. Supported values vary by model: `glm5.3` and `glm5.3-flash` accept `low`, `high`, and `max` (they reject `"none"` and `"medium"`, so don't pass the AI SDK `reasoning: "medium"` option to them); `deepseekv4.1-flash-1017` and `deepseekv4.1-flash-1017-interactive` accept `low`, `high`, and `max`; `sarvam-105b` accepts `low`, `medium`, and `high`; `gemma4` answers directly by default and reasons when you set `low`, `high`, or `max`; `qwen38-27b` reasons by default, and the levels don't change how much it thinks; `sarvam-105b-conversations` accepts the field but ignores it. `"none"` turns reasoning off on `sarvam-105b`, both DeepSeek models, and `qwen38-27b`. The AI SDK `reasoning` call option works too.
 
+### Image input
+
+`gemma4`, `glm5.3-flash`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, and `qwen38-27b` accept images. Pass them as file parts; the provider sends them as base64 data URIs, and the AI SDK downloads remote image URLs first because the API accepts only inline images:
+
+```ts
+import { readFile } from "node:fs/promises";
+
+const { text } = await generateText({
+	model: sarvam("gemma4"),
+	messages: [
+		{
+			role: "user",
+			content: [
+				{ type: "text", text: "What is in this image?" },
+				{ type: "file", data: await readFile("photo.png"), mediaType: "image/png" },
+			],
+		},
+	],
+});
+```
+
 To use the legacy `/v1` endpoint, which serves only `sarvam-105b` and `sarvam-105b-conversations`, set `version: "v1"`:
 
 ```ts

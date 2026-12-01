@@ -74,6 +74,7 @@ The same keys are accepted per call in `providerOptions.sarvam`, but constructor
 |--------|--------|
 | **Reasoning can leave `text` empty** | Sarvam models think by default. If `maxOutputTokens` is too small, reasoning consumes the budget and `finish_reason` is `"length"` with no visible text. Omit `maxOutputTokens`, set it generously (500+), or disable reasoning with `reasoning_effort: "none"`. Always tolerate an empty `text` and inspect reasoning/usage. |
 | **`reasoning_effort: "none"` disables thinking** | Sent as `"none"` on the wire; supported by `sarvam-105b`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, and `qwen38-27b`. `glm5.3` and `glm5.3-flash` reject `"none"` and `"medium"`. Other values are `"low"`, `"medium"`, `"high"`, `"max"`. Not `thinking: true`. |
+| **Images: only the image models, inline only** | `gemma4`, `glm5.3-flash`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, and `qwen38-27b` take images as `file` parts (`mediaType: "image/png"` etc.); they are sent as base64 data URIs. Remote URLs are downloaded by the AI SDK first, because the API refuses links. Other files (PDF, audio) are refused. |
 | **`reasoning` is not a model option** | Thinking is controlled by `reasoning_effort` (constructor) or `reasoning` on the AI SDK call options — don't pass arbitrary `thinking` keys. |
 | **`topK` is unsupported** | Passing `topK` produces an `unsupported` warning and is dropped. |
 | **Open-weight models + `version: "v1"`** | Rejected by the types — open-weight models are served only on `/v2`. |
