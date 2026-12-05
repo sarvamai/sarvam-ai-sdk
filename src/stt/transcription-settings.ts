@@ -1,10 +1,12 @@
 import { z } from "zod";
 
 /**
- * - `saaras:v3`: State-of-the-art model with 23-language support and flexible output formats.
+ * - `saaras:v4`: Latest model. Speech to text for 22 Indian languages and English, with
+ *   automatic language detection, `keyterms` for domain terms, and diarization on batch.
  *   Supports multiple modes via the mode parameter: transcribe, translate, verbatim, translit, codemix.
+ * - `saaras:v3`: Previous model, same `mode` parameter and response shape.
  */
-export type TranscriptionModelId = "saaras:v3" | (string & {});
+export type TranscriptionModelId = "saaras:v4" | "saaras:v3" | (string & {});
 
 export const transcriptionProviderOptionsSchema = z.object({
 	mode: z

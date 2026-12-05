@@ -55,7 +55,7 @@ export type SarvamProvider = {
 	 *
 	 * @example
 	 * 	const { text } = await transcribe({
-	 *		model: sarvam.transcription("saaras:v3"),
+	 *		model: sarvam.transcription("saaras:v4"),
 	 *		audio: await readFile("./audio.wav"),
 	 * 	});
 	 */
