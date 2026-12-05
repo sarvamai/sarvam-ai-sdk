@@ -78,7 +78,7 @@ import { experimental_transcribe as transcribe } from "ai";
 import { readFile } from "fs/promises";
 
 const { text } = await transcribe({
-    model: sarvam.transcription("saaras:v3", "en-IN"),
+    model: sarvam.transcription("saaras:v4", "en-IN"),
     audio: await readFile("./src/transcript-test.wav"),
 });
 
@@ -241,7 +241,7 @@ sarvam.languageIdentification();
 sarvam.speech("bulbul:v3", "ml-IN");
 
 // Speech-to-Text
-sarvam.transcription("saaras:v3");
+sarvam.transcription("saaras:v4");
 ```
 
 
