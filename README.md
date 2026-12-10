@@ -62,8 +62,9 @@ import { experimental_generateSpeech as generateSpeech } from "ai";
 import { writeFile } from "fs/promises";
 
 const { audio } = await generateSpeech({
-    model: sarvam.speech("bulbul:v3", "ml-IN"),
-    text: "പാചകം തുടരൂ, സുഹൃത്തുക്കളേ",
+    model: sarvam.speech("bulbul:v4-flash", "hi-IN"),
+    voice: "aparna_hi_customer", // v4 Flash persona ID; see the Voices guide
+    text: "नमस्ते, आज आप कैसे हैं?",
 });
 
 const audioBuffer = Buffer.from(audio.base64, "base64")
