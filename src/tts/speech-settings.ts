@@ -3,9 +3,16 @@ import { z } from "zod";
 /**
  * Specifies the speech generation model to use.
  *
- * - `bulbul:v3`: Latest model with improved quality, 30+ voices, and temperature control
+ * - `bulbul:v4-flash`: Sarvam's recommended TTS model. Speaker IDs are persona IDs of the
+ *   form `<voice>_<lang>_<style>`, such as `simran_en_customer` or `aparna_hi_customer`;
+ *   it also takes `pitch`, `pace` and `loudness`.
+ * - `bulbul:v3`: previous model. Speaker IDs are short names such as `shubh` (the default)
+ *   or `priya`, and it is the model that uses `temperature`.
+ *
+ * Speaker IDs are model-specific: a v3 short name on `bulbul:v4-flash`, or a v4 persona ID
+ * on `bulbul:v3`, is rejected by the API with a 400.
  */
-export type SpeechModelId = "bulbul:v3" | (string & {});
+export type SpeechModelId = "bulbul:v4-flash" | "bulbul:v3" | (string & {});
 
 export const SpeakerSchema = z.enum([
 	// male
