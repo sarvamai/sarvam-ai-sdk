@@ -152,12 +152,16 @@ export class SarvamChatLanguageModel implements LanguageModelV3 {
 			} satisfies ReturnType<typeof prepareTools>;
 		}
 
+		// `toolWarnings` is SDK-internal: it belongs in `warnings`, never in the
+		// HTTP request body the API receives (#22).
+		const { toolWarnings = [], ...toolArgs } = toolsArg ?? {};
+
 		return {
 			args: {
 				...baseArgs,
-				...(toolsArg ?? {}),
+				...toolArgs,
 			},
-			warnings: [...warnings, ...(toolsArg?.toolWarnings ?? [])],
+			warnings: [...warnings, ...toolWarnings],
 		};
 	}
 
