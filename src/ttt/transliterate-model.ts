@@ -72,10 +72,16 @@ export class SarvamTransliterateModel implements LanguageModelV3 {
 					);
 		}
 
+		// `from` and `to` are SDK-side settings; the API takes the
+		// `source_language_code` / `target_language_code` pair (#23).
+		const apiOptions: Record<string, unknown> = { ...sarvamOptions };
+		delete apiOptions.from;
+		delete apiOptions.to;
+
 		return {
 			args: {
 				input: convertPromptToInput(prompt),
-				...sarvamOptions,
+				...apiOptions,
 				source_language_code: from,
 				target_language_code: to,
 				spoken_form_numerals_language: sarvamOptions.spoken_form

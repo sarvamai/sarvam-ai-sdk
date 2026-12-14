@@ -83,11 +83,18 @@ export class SarvamTranslationModel implements LanguageModelV3 {
 				);
 		}
 
+		// `from` and `to` are SDK-side settings. The API only documents
+		// `source_language_code` and `target_language_code`, so sending the
+		// originals as well is redundant (#23).
+		const apiOptions: Record<string, unknown> = { ...sarvamOptions };
+		delete apiOptions.from;
+		delete apiOptions.to;
+
 		return {
 			args: {
 				input: convertPromptToInput(prompt),
 				model: this.modelId,
-				...sarvamOptions,
+				...apiOptions,
 				source_language_code: from,
 				target_language_code: to,
 			},
