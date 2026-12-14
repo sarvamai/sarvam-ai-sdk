@@ -106,6 +106,15 @@ export const chatChunkSchema = z.union([
 				index: z.number(),
 			}),
 		),
+		// The live API sends usage at the top level of the final chunk
+		// (the one with an empty `choices` array), not under `x_sarvam`.
+		usage: z
+			.object({
+				completion_tokens: z.number().nullish(),
+				prompt_tokens: z.number().nullish(),
+				total_tokens: z.number().nullish(),
+			})
+			.nullish(),
 		x_sarvam: z
 			.object({
 				usage: z

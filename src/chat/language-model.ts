@@ -373,16 +373,19 @@ export class SarvamChatLanguageModel implements LanguageModelV3 {
 							}
 						}
 
-						if (value.x_sarvam?.usage != null) {
+						// The API reports usage at the top level of the final chunk.
+						// `x_sarvam.usage` is kept as a fallback for older responses.
+						const chunkUsage = value.usage ?? value.x_sarvam?.usage;
+						if (chunkUsage != null) {
 							usage = {
 								inputTokens: {
-									total: value.x_sarvam.usage.prompt_tokens ?? undefined,
+									total: chunkUsage.prompt_tokens ?? undefined,
 									noCache: undefined,
 									cacheRead: undefined,
 									cacheWrite: undefined,
 								},
 								outputTokens: {
-									total: value.x_sarvam.usage.completion_tokens ?? undefined,
+									total: chunkUsage.completion_tokens ?? undefined,
 									text: undefined,
 									reasoning: undefined,
 								},
