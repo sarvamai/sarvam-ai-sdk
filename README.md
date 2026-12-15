@@ -79,6 +79,8 @@ To use the legacy `/v1` endpoint, which serves only `sarvam-105b` and `sarvam-10
 sarvam("sarvam-105b", { version: "v1" });
 ```
 
+Every request appends `sarvam-vercel-sdk/<version>` to the `User-Agent` header, after any `User-Agent` you set in `headers` and the AI SDK's own `ai/<version>` token.
+
 ## Text-to-Speech
 
 ```ts

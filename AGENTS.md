@@ -41,6 +41,7 @@
 - This branch targets AI SDK v7 / provider spec **V4** (`LanguageModelV4`, `specificationVersion = "v4"`). Do not copy types or APIs from older `LanguageModelV1`-style providers.
 - Chat requests go to `/v2` by default; `settings.version: "v1"` switches `sarvam-105b` and `sarvam-105b-conversations` to the legacy `/v1` endpoint. Open-weight models are v2-only.
 - Settings merge order is `built-in option -> providerOptions.sarvam -> model-constructor settings`, so constructor settings win over per-call `providerOptions`.
+- Every model builds request headers with `combineSarvamHeaders` (`src/utils.ts`), which keeps all `User-Agent` values and appends `sarvam-vercel-sdk/<VERSION>`. Bump `src/version.ts` with `package.json` (a unit test checks they match).
 - The provider sends the key as both `Authorization: Bearer` and `api-subscription-key`; auth comes from `SARVAM_API_KEY` unless `apiKey` is passed.
 - `bun run build` must succeed for published behavior: `dist/` is the package output, and `package.json` exports only `.` and `./info`. Never edit `dist/` by hand.
 - Most tracked files are checked out with CRLF while Biome expects LF, so `biome check` reports many pre-existing formatting errors on a clean tree. Do not bulk-run `biome format --write`/`--write` across the repo; it creates huge line-ending diffs.

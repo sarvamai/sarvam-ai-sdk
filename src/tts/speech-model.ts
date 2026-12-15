@@ -1,6 +1,5 @@
 import type { SpeechModelV4, SpeechModelV4CallOptions } from "@ai-sdk/provider";
 import {
-	combineHeaders,
 	createJsonResponseHandler,
 	parseProviderOptions,
 	postJsonToApi,
@@ -11,6 +10,7 @@ import {
 	SarvamLanguageCodeSchema,
 } from "../config";
 import { sarvamFailedResponseHandler } from "../error";
+import { combineSarvamHeaders } from "../utils";
 import {
 	type SpeechModelId,
 	type SpeechSettings,
@@ -108,7 +108,7 @@ export class SarvamSpeechModel implements SpeechModelV4 {
 				path: "/text-to-speech",
 				modelId: this.modelId,
 			}),
-			headers: combineHeaders(this.config.headers?.(), options.headers),
+			headers: combineSarvamHeaders(this.config.headers?.(), options.headers),
 			body: requestBody,
 			failedResponseHandler: sarvamFailedResponseHandler,
 			successfulResponseHandler:

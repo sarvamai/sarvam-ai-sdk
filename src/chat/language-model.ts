@@ -10,7 +10,6 @@ import {
 	type SharedV4Warning,
 } from "@ai-sdk/provider";
 import {
-	combineHeaders,
 	createEventSourceResponseHandler,
 	createJsonResponseHandler,
 	generateId,
@@ -21,6 +20,7 @@ import {
 } from "@ai-sdk/provider-utils";
 import type { SarvamConfig } from "../config";
 import { sarvamFailedResponseHandler } from "../error";
+import { combineSarvamHeaders } from "../utils";
 import { convertToChatMessages } from "./convert-to-chat-messages";
 import {
 	prepareResponseFormat,
@@ -172,7 +172,7 @@ export class SarvamChatLanguageModel implements LanguageModelV4 {
 				path: "/chat/completions",
 				modelId: this.modelId,
 			}),
-			headers: combineHeaders(this.config.headers?.(), options.headers),
+			headers: combineSarvamHeaders(this.config.headers?.(), options.headers),
 			body: args,
 			failedResponseHandler: sarvamFailedResponseHandler,
 			successfulResponseHandler: createJsonResponseHandler(chatResponseSchema),
@@ -277,7 +277,7 @@ export class SarvamChatLanguageModel implements LanguageModelV4 {
 				path: "/chat/completions",
 				modelId: this.modelId,
 			}),
-			headers: combineHeaders(this.config.headers?.(), options.headers),
+			headers: combineSarvamHeaders(this.config.headers?.(), options.headers),
 			body: {
 				...args,
 				stream: true,

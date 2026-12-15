@@ -4,7 +4,6 @@ import type {
 	TranscriptionModelV4Result,
 } from "@ai-sdk/provider";
 import {
-	combineHeaders,
 	createJsonResponseHandler,
 	parseProviderOptions,
 	postFormDataToApi,
@@ -18,6 +17,7 @@ import {
 	SarvamLanguageCodeSchema,
 } from "../config";
 import { sarvamFailedResponseHandler } from "../error";
+import { combineSarvamHeaders } from "../utils";
 import {
 	type TranscriptionModelId,
 	type TranscriptionSettings,
@@ -123,7 +123,7 @@ export class SarvamTranscriptionModel implements TranscriptionModelV4 {
 				path: "/speech-to-text",
 				modelId: this.modelId,
 			}),
-			headers: combineHeaders(this.config.headers?.(), options.headers),
+			headers: combineSarvamHeaders(this.config.headers?.(), options.headers),
 			formData,
 			failedResponseHandler: sarvamFailedResponseHandler,
 			successfulResponseHandler: createJsonResponseHandler(

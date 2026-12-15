@@ -44,7 +44,7 @@ import { createSarvam } from "sarvam-ai-sdk";
 const custom = createSarvam({ apiKey: "…", baseURL: "…" });
 ```
 
-Auth comes from `SARVAM_API_KEY` unless `apiKey` is passed. The provider sends the key as **both** `Authorization: Bearer` and `api-subscription-key`; do not add those headers yourself.
+Auth comes from `SARVAM_API_KEY` unless `apiKey` is passed. The provider sends the key as **both** `Authorization: Bearer` and `api-subscription-key`; do not add those headers yourself. Every request appends `sarvam-vercel-sdk/<version>` to the `User-Agent`, after any `User-Agent` you set.
 
 ## Model constructors
 

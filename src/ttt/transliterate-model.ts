@@ -4,13 +4,13 @@ import type {
 	LanguageModelV4Content,
 } from "@ai-sdk/provider";
 import {
-	combineHeaders,
 	createJsonResponseHandler,
 	parseProviderOptions,
 	postJsonToApi,
 } from "@ai-sdk/provider-utils";
 import type { SarvamConfig } from "../config";
 import { sarvamFailedResponseHandler } from "../error";
+import { combineSarvamHeaders } from "../utils";
 import {
 	type TransliterateSettings,
 	transliterateResponseSchema,
@@ -102,7 +102,7 @@ export class SarvamTransliterateModel implements LanguageModelV4 {
 				path: "/transliterate",
 				modelId: this.modelId,
 			}),
-			headers: combineHeaders(this.config.headers?.(), options.headers),
+			headers: combineSarvamHeaders(this.config.headers?.(), options.headers),
 			body: args,
 			failedResponseHandler: sarvamFailedResponseHandler,
 			successfulResponseHandler: createJsonResponseHandler(
