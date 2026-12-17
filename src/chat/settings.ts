@@ -44,8 +44,9 @@ export type ChatSettings<T extends ChatModelId = ChatModelId> = {
 	 * The effort to use for reasoning.
 	 *
 	 * Supported values vary by model. `"none"` turns reasoning off on models
-	 * that allow it (`sarvam-105b`, `deepseekv4.1-flash-1017`, `qwen38-27b`). `"max"`
-	 * is accepted by the GLM, Gemma, Qwen and DeepSeek models.
+	 * that allow it (`sarvam-105b`, `deepseekv4.1-flash-1017`,
+	 * `deepseekv4.1-flash-1017-interactive`, `qwen38-27b`). `"max"` is accepted
+	 * by the GLM, Gemma, Qwen and DeepSeek models.
 	 *
 	 * Leave it unset to use the model's default effort.
 	 *
@@ -55,14 +56,18 @@ export type ChatSettings<T extends ChatModelId = ChatModelId> = {
 
 	/**
 	 * If set to true, the model response will be wiki grounded.
+	 *
+	 * Only supported on the legacy `/v1` endpoint (`sarvam-105b` and
+	 * `sarvam-105b-conversations`). On `/v2` the setting is dropped with an
+	 * `unsupported` warning.
 	 */
 	wiki_grounding?: boolean;
 
 	/**
 	 * How many chat completion choices to generate for each input message.
 	 *
-	 * Note that you will be charged based on the number of generated tokens across all of the choices.
-	 * Keep `n` as `1` to minimize costs.
+	 * Sarvam supports only one choice; values above 1 are rejected by the API.
+	 * Send separate requests for more completions.
 	 */
 	n?: number;
 
@@ -96,7 +101,7 @@ export const chatSettingsSchema = lazySchema(() =>
 				.enum(["none", "low", "medium", "high", "max"])
 				.nullish(),
 			wiki_grounding: z.boolean().nullish(),
-			n: z.number().min(1).max(128).nullish(),
+			n: z.number().min(1).max(1).nullish(),
 			extra_body: z.record(z.string(), z.any()).nullish(),
 		}),
 	),

@@ -168,3 +168,58 @@ test("unsupported AI SDK reasoning levels return a compatibility warning", async
 		),
 	);
 });
+
+test("an explicit reasoning_effort suppresses the mapped-value warning", async () => {
+	const { sarvam, calls } = recordingProvider();
+
+	const result = await generateText({
+		model: sarvam("sarvam-105b", { reasoning_effort: "high" }),
+		reasoning: "minimal",
+		prompt: "hi",
+	});
+
+	assert.equal(calls[0]?.body.reasoning_effort, "high");
+	assert.ok(
+		!result.warnings?.some(
+			(warning) =>
+				warning.type === "compatibility" && warning.feature === "reasoning",
+		),
+	);
+});
+
+test("wiki_grounding is dropped with a warning on /v2", async () => {
+	const { sarvam, calls } = recordingProvider();
+
+	const result = await generateText({
+		model: sarvam("sarvam-105b", { wiki_grounding: true }),
+		prompt: "hi",
+	});
+
+	assert.equal(calls[0]?.body.wiki_grounding, undefined);
+	assert.ok(
+		result.warnings?.some(
+			(warning) =>
+				warning.type === "unsupported" && warning.feature === "wiki_grounding",
+		),
+	);
+});
+
+test("wiki_grounding is sent on the legacy /v1 endpoint", async () => {
+	const { sarvam, calls } = recordingProvider();
+
+	await generateText({
+		model: sarvam("sarvam-105b", { version: "v1", wiki_grounding: true }),
+		prompt: "hi",
+	});
+
+	assert.equal(calls[0]?.body.wiki_grounding, true);
+});
+
+test("n above 1 is rejected before the request", async () => {
+	const { sarvam, calls } = recordingProvider();
+
+	await assert.rejects(
+		generateText({ model: sarvam("sarvam-105b", { n: 2 }), prompt: "hi" }),
+	);
+	assert.equal(calls.length, 0);
+});

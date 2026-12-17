@@ -59,8 +59,8 @@ Streaming works for chat only. Reasoning tokens arrive as `reasoning` parts befo
 sarvam("sarvam-105b", {
   version: "v2",              // "v2" (default) | "v1" (legacy)
   reasoning_effort: "none",  // "none" | "low" | "medium" | "high" | "max"
-  wiki_grounding: true,      // wiki-grounded responses
-  n: 1,                      // number of completions (billed per token, keep at 1)
+  wiki_grounding: true,      // v1 only; dropped with a warning on v2
+  n: 1,                      // only 1 is supported
   extra_body: {},            // v2 only
   experimental_json_mode: false, // structured output; see sarvam-ai-sdk-tools
 });
@@ -75,6 +75,8 @@ The same keys are accepted per call in `providerOptions.sarvam`, but constructor
 | **Reasoning can leave `text` empty** | Sarvam models think by default. If `maxOutputTokens` is too small, reasoning consumes the budget and `finish_reason` is `"length"` with no visible text. Omit `maxOutputTokens`, set it generously (500+), or disable reasoning with `reasoning_effort: "none"`. Always tolerate an empty `text` and inspect reasoning/usage. |
 | **`reasoning_effort: "none"` disables thinking** | Sent as `"none"` on the wire; supported by `sarvam-105b`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, and `qwen38-27b`. `glm5.3` and `glm5.3-flash` reject `"none"` and `"medium"`. Other values are `"low"`, `"medium"`, `"high"`, `"max"`. Not `thinking: true`. |
 | **Images: only the image models, inline only** | `gemma4`, `glm5.3-flash`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, and `qwen38-27b` take images as `file` parts (`mediaType: "image/png"` etc.); they are sent as base64 data URIs. Remote URLs are downloaded by the AI SDK first, because the API refuses links. Other files (PDF, audio) are refused. |
+| **`wiki_grounding` is v1-only** | On `/v2` (the default) it is dropped with an `unsupported` warning. Set `version: "v1"` on `sarvam-105b` or `sarvam-105b-conversations` to use it. |
+| **`n` must be 1** | Sarvam rejects `n > 1` with a 400; send separate requests for more completions. |
 | **`reasoning` is not a model option** | Thinking is controlled by `reasoning_effort` (constructor) or `reasoning` on the AI SDK call options — don't pass arbitrary `thinking` keys. |
 | **`topK` is unsupported** | Passing `topK` produces an `unsupported` warning and is dropped. |
 | **Open-weight models + `version: "v1"`** | Rejected by the types — open-weight models are served only on `/v2`. |

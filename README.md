@@ -73,6 +73,8 @@ const { text } = await generateText({
 
 `reasoning_effort` accepts `"none"`, `"low"`, `"medium"`, `"high"`, and `"max"`. Supported values vary by model: `glm5.3` and `glm5.3-flash` accept `low`, `high`, and `max` (they reject `"none"` and `"medium"`, so don't pass the AI SDK `reasoning: "medium"` option to them); `deepseekv4.1-flash-1017` and `deepseekv4.1-flash-1017-interactive` accept `low`, `high`, and `max`; `sarvam-105b` accepts `low`, `medium`, and `high`; `gemma4` answers directly by default and reasons when you set `low`, `high`, or `max`; `qwen38-27b` reasons by default, and the levels don't change how much it thinks; `sarvam-105b-conversations` accepts the field but ignores it. `"none"` turns reasoning off on `sarvam-105b`, both DeepSeek models, and `qwen38-27b`. The AI SDK `reasoning` call option works too.
 
+`wiki_grounding` is only available on the legacy `/v1` endpoint. On `/v2` (the default) it is dropped with an `unsupported` warning. `n` must be `1`; Sarvam rejects values above 1 with a 400, so send separate requests for more completions.
+
 ### Image input
 
 `gemma4`, `glm5.3-flash`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, and `qwen38-27b` accept images. Pass them as file parts; the provider sends them as base64 data URIs, and the AI SDK downloads remote image URLs first because the API accepts only inline images:
@@ -99,6 +101,10 @@ To use the legacy `/v1` endpoint, which serves only `sarvam-105b` and `sarvam-10
 ```ts
 sarvam("sarvam-105b", { version: "v1" });
 ```
+
+### Upgrading from 0.4.7
+
+0.4.8 changes the default chat endpoint from `/v1` to `/v2`. If you relied on the old default, pass `version: "v1"` to keep using the legacy endpoint. The Provisioned Throughput model IDs `kimi-k3.1-pro` and `deepseekv4-pro` are no longer part of the `OpenWeightModelId` type or `OpenWeightModelInfo`; they are still accepted as strings when your organisation has them enabled.
 
 Every request appends `sarvam-vercel-sdk/<version>` to the `User-Agent` header, after any `User-Agent` you set in `headers` and the AI SDK's own `ai/<version>` token.
 
