@@ -96,16 +96,16 @@ const { text: text10 } = await generateText({
 });
 console.log({ text: text10 });
 
-console.log("\nTest 11: generateText with wiki_grounding");
+console.log("\nTest 11: generateText with wiki_grounding (v1 only)");
 const { text: text11 } = await generateText({
-	model: sarvam("sarvam-105b", { wiki_grounding: true }),
+	model: sarvam("sarvam-105b", { version: "v1", wiki_grounding: true }),
 	prompt: "Who is the current Prime Minister of India?",
 });
 console.log({ text: text11 });
 
-console.log("\nTest 12: generateText with n (multiple completions)");
+console.log("\nTest 12: generateText with n (only 1 is supported)");
 const { text: text12 } = await generateText({
-	model: sarvam("sarvam-105b", { n: 2 }),
+	model: sarvam("sarvam-105b", { n: 1 }),
 	prompt: "Complete this sentence: The future of AI is...",
 });
 console.log({ text: text12 });
@@ -142,6 +142,7 @@ console.log({ text: text16 });
 console.log("\nTest 17: generateText with multiple settings");
 const { text: text17 } = await generateText({
 	model: sarvam("sarvam-105b", {
+		version: "v1",
 		reasoning_effort: "medium",
 		wiki_grounding: true,
 	}),
