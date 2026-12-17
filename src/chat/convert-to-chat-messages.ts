@@ -87,7 +87,10 @@ export function convertToChatMessages(
 				}
 
 				for (const part of message.content) {
-					if (part.type !== "text") continue;
+					if (part.type !== "text")
+						throw new UnsupportedFunctionalityError({
+							functionality: `Unsupported content part type: ${part.type}`,
+						});
 					const content = part.text.trim();
 
 					if (content)

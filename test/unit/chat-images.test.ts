@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import test from "node:test";
 import { generateText } from "ai";
+import { convertToChatMessages } from "@/chat/convert-to-chat-messages";
 import { createSarvam } from "@/provider";
 
 // 1x1 PNG
@@ -178,5 +179,18 @@ test("non-image files are refused", async () => {
 			],
 		}),
 		/application\/pdf/,
+	);
+});
+
+test("a non-text part without a file is refused", () => {
+	assert.throws(
+		() =>
+			convertToChatMessages([
+				{
+					role: "user",
+					content: [{ type: "image", image: PNG_BYTES } as never],
+				},
+			]),
+		/Unsupported content part type: image/,
 	);
 });
