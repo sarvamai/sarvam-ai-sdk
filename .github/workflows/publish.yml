@@ -1,0 +1,78 @@
+name: Publish Package
+
+# Publishes sarvam-ai-sdk to npm when a version tag is pushed.
+#
+# Uses npm Trusted Publishing (OIDC), so no long-lived npm token is needed.
+# One-time setup on npmjs.com: sarvam-ai-sdk -> Settings -> Trusted Publisher
+# -> GitHub Actions, with organization sarvamai, repository sarvam-ai-sdk,
+# workflow filename publish.yml, and no environment.
+#
+# Release process:
+#   1. Bump the version in package.json and merge it to v7.
+#   2. Tag that commit with the same version, for example 0.4.8.
+#   3. Push the tag. This workflow tests, builds, and publishes.
+on:
+    push:
+        tags:
+            - "*.*.*"
+    workflow_dispatch:
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+
+        permissions:
+            contents: read
+            id-token: write # required for npm Trusted Publishing (OIDC)
+
+        steps:
+            - name: Check out
+              uses: actions/checkout@v6
+
+            # No registry-url: it writes an _authToken line that makes npm skip OIDC.
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: "lts/*"
+
+            - name: Set up Bun.js
+              uses: oven-sh/setup-bun@v2
+
+            # OIDC registry token exchange requires npm CLI >= 11.5.1.
+            - name: Upgrade npm for OIDC publishing
+              run: npm install -g npm@^11.5.1 && node -v && npm -v
+
+            - name: Install dependencies
+              run: bun i
+
+            - name: Test
+              run: bun run test
+
+            - name: Typecheck
+              run: bun run check
+
+            - name: Build
+              run: bun run build
+
+            - name: Require a version tag
+              run: |
+                  if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+                    echo "Run this workflow on a version tag, for example 0.4.8."
+                    exit 1
+                  fi
+
+            - name: Verify tag matches package.json
+              run: |
+                  PKG="$(node -p "require('./package.json').version")"
+                  echo "Tag: ${GITHUB_REF_NAME}, package.json: ${PKG}"
+                  if [ "${GITHUB_REF_NAME}" != "${PKG}" ]; then
+                    echo "Tag ${GITHUB_REF_NAME} does not match package.json ${PKG}"
+                    exit 1
+                  fi
+
+            - name: Publish to npm
+              run: |
+                  set -euo pipefail
+                  npm config delete //registry.npmjs.org/:_authToken 2>/dev/null || true
+                  unset NODE_AUTH_TOKEN || true
+                  NODE_AUTH_TOKEN="" npm publish --access public --provenance --registry=https://registry.npmjs.org/
