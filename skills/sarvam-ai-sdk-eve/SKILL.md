@@ -46,7 +46,7 @@ import {
   SarvamTransliterateInfo,
 } from "sarvam-ai-sdk/info";
 
-SarvamChatModelInfo["sarvam-105b"];            // { context_window: 128000, max_completions: 128, max_tokens: {…} }
+SarvamChatModelInfo["sarvam-105b"];            // { context_window: 128000, max_completions: 1, max_tokens: {…} }
 SarvamChatModelInfo["sarvam-105b-conversations"].context_window; // 32000
 SarvamTranscriptionModelInfo["saaras:v4"].max_audio_duration;    // 30 (seconds)
 SarvamSpeechModelInfo["bulbul:v4-flash"].max_characters;         // 2500

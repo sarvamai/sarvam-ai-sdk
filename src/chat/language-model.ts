@@ -91,17 +91,45 @@ export class SarvamChatLanguageModel implements LanguageModelV4 {
 			});
 		}
 
+		// Constructor settings win over per-call provider options, which win over
+		// the AI SDK `reasoning` option. Only map `reasoning` when neither
+		// explicit setting is present, so an override does not emit a warning
+		// for a value that is never sent.
+		const providerReasoningEffort = providerOptions?.sarvam?.reasoning_effort;
+		const explicitReasoningEffort =
+			this.settings.reasoning_effort !== undefined
+				? this.settings.reasoning_effort
+				: providerReasoningEffort;
+
 		const sarvamOptions = await parseProviderOptions({
 			provider: "sarvam",
 			providerOptions: {
 				sarvam: {
-					reasoning_effort: toSarvamReasoningEffort(reasoning, warnings),
+					reasoning_effort:
+						explicitReasoningEffort === undefined
+							? toSarvamReasoningEffort(reasoning, warnings)
+							: explicitReasoningEffort,
 					...providerOptions?.sarvam,
 					...this.settings,
 				},
 			},
 			schema: chatSettingsSchema,
 		});
+
+		// `wiki_grounding` is only served by the legacy /v1 endpoint. Drop it on
+		// /v2 instead of sending a parameter the API rejects with a 400.
+		if (
+			sarvamOptions?.wiki_grounding != null &&
+			this.settings.version !== "v1"
+		) {
+			warnings.push({
+				type: "unsupported",
+				feature: "wiki_grounding",
+				details:
+					'wiki_grounding is only supported on the legacy /v1 endpoint; set version: "v1".',
+			});
+			delete sarvamOptions.wiki_grounding;
+		}
 
 		const jsonSchemaAsTool =
 			responseFormat?.type === "json" &&

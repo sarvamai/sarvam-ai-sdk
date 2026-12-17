@@ -17,7 +17,7 @@ import type { TranslationModelId } from "./ttt/translation-settings";
 export const SarvamChatModelInfo = {
 	"sarvam-105b": {
 		context_window: 128_000,
-		max_completions: 128,
+		max_completions: 1,
 		max_tokens: {
 			starter: 4096,
 			pro: 16384,
@@ -26,7 +26,7 @@ export const SarvamChatModelInfo = {
 	},
 	"sarvam-105b-conversations": {
 		context_window: 32_000,
-		max_completions: 128,
+		max_completions: 1,
 		max_tokens: {
 			starter: 4096,
 			pro: 16384,
