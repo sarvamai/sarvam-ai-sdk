@@ -75,6 +75,27 @@ const { text } = await generateText({
 
 `wiki_grounding` is only available on the legacy `/v1` endpoint. On `/v2` (the default) it is dropped with an `unsupported` warning. `n` must be `1`; Sarvam rejects values above 1 with a 400, so send separate requests for more completions.
 
+### Image input
+
+`gemma4`, `glm5.3-flash`, `deepseekv4.1-flash-1017`, `deepseekv4.1-flash-1017-interactive`, and `qwen38-27b` accept images. Pass them as file parts; the provider sends them as base64 data URIs, and the AI SDK downloads remote image URLs first because the API accepts only inline images:
+
+```ts
+import { readFile } from "node:fs/promises";
+
+const { text } = await generateText({
+	model: sarvam("gemma4"),
+	messages: [
+		{
+			role: "user",
+			content: [
+				{ type: "text", text: "What is in this image?" },
+				{ type: "file", data: await readFile("photo.png"), mediaType: "image/png" },
+			],
+		},
+	],
+});
+```
+
 To use the legacy `/v1` endpoint, which serves only `sarvam-105b` and `sarvam-105b-conversations`, set `version: "v1"`:
 
 ```ts

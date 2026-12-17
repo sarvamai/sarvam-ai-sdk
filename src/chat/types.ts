@@ -13,10 +13,9 @@ export interface SarvamSystemMessage {
 
 export interface SarvamUserMessage {
 	role: "user";
-	content: string; // | Array<SarvamContentPart>;
+	/** A string, or text and `image_url` parts for the image models. */
+	content: string | Array<SarvamContentPart>;
 }
-
-// Sarvam Chat Models doesn't support file inputs or content array parts as input
 
 export type SarvamContentPart = SarvamContentPartText | SarvamContentPartImage;
 
