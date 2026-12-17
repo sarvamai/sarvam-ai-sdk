@@ -17,7 +17,7 @@ import type { TranslationModelId } from "./ttt/translation-settings";
 export const SarvamChatModelInfo = {
 	"sarvam-105b": {
 		context_window: 128_000,
-		max_completions: 128,
+		max_completions: 1,
 		max_tokens: {
 			starter: 4096,
 			pro: 16384,
@@ -26,7 +26,7 @@ export const SarvamChatModelInfo = {
 	},
 	"sarvam-105b-conversations": {
 		context_window: 32_000,
-		max_completions: 128,
+		max_completions: 1,
 		max_tokens: {
 			starter: 4096,
 			pro: 16384,
@@ -54,7 +54,10 @@ export const SarvamChatModelInfo = {
  */
 export const OpenWeightModelInfo = {
 	gemma4: {
-		context_window: 131_072,
+		context_window: 262_144,
+	},
+	"qwen38-27b": {
+		context_window: 262_144,
 	},
 	"glm5.3": {
 		context_window: 1_048_576,
@@ -64,19 +67,13 @@ export const OpenWeightModelInfo = {
 		context_window: 1_048_576,
 		max_tokens: 2048,
 	},
-	"deepseekv4-pro": {
-		context_window: 1_048_576,
-		max_tokens: 2048,
-	},
 	"deepseekv4.1-flash-1017": {
 		context_window: 1_048_576,
 		max_tokens: 2048,
 	},
-	"qwen38-27b": {
-		context_window: 262_144,
-	},
-	"kimi-k3.1-pro": {
+	"deepseekv4.1-flash-1017-interactive": {
 		context_window: 1_048_576,
+		max_tokens: 2048,
 	},
 } as const satisfies Record<
 	OpenWeightModelId,

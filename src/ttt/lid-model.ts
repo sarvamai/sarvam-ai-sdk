@@ -4,12 +4,12 @@ import type {
 	LanguageModelV4Content,
 } from "@ai-sdk/provider";
 import {
-	combineHeaders,
 	createJsonResponseHandler,
 	postJsonToApi,
 } from "@ai-sdk/provider-utils";
 import type { SarvamConfig } from "../config";
 import { sarvamFailedResponseHandler } from "../error";
+import { combineSarvamHeaders } from "../utils";
 import { sarvamLidResponseSchema } from "./lid-settings";
 import { convertPromptToInput } from "./utils";
 
@@ -66,7 +66,7 @@ export class SarvamLidModel implements LanguageModelV4 {
 				path: "/text-lid",
 				modelId: this.modelId,
 			}),
-			headers: combineHeaders(this.config.headers?.(), options.headers),
+			headers: combineSarvamHeaders(this.config.headers?.(), options.headers),
 			body: args,
 			failedResponseHandler: sarvamFailedResponseHandler,
 			successfulResponseHandler: createJsonResponseHandler(

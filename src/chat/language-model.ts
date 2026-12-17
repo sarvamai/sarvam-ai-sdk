@@ -10,7 +10,6 @@ import {
 	type SharedV4Warning,
 } from "@ai-sdk/provider";
 import {
-	combineHeaders,
 	createEventSourceResponseHandler,
 	createJsonResponseHandler,
 	generateId,
@@ -21,6 +20,7 @@ import {
 } from "@ai-sdk/provider-utils";
 import type { SarvamConfig } from "../config";
 import { sarvamFailedResponseHandler } from "../error";
+import { combineSarvamHeaders } from "../utils";
 import { convertToChatMessages } from "./convert-to-chat-messages";
 import {
 	prepareResponseFormat,
@@ -91,17 +91,45 @@ export class SarvamChatLanguageModel implements LanguageModelV4 {
 			});
 		}
 
+		// Constructor settings win over per-call provider options, which win over
+		// the AI SDK `reasoning` option. Only map `reasoning` when neither
+		// explicit setting is present, so an override does not emit a warning
+		// for a value that is never sent.
+		const providerReasoningEffort = providerOptions?.sarvam?.reasoning_effort;
+		const explicitReasoningEffort =
+			this.settings.reasoning_effort !== undefined
+				? this.settings.reasoning_effort
+				: providerReasoningEffort;
+
 		const sarvamOptions = await parseProviderOptions({
 			provider: "sarvam",
 			providerOptions: {
 				sarvam: {
-					reasoning_effort: reasoning,
+					reasoning_effort:
+						explicitReasoningEffort === undefined
+							? toSarvamReasoningEffort(reasoning, warnings)
+							: explicitReasoningEffort,
 					...providerOptions?.sarvam,
 					...this.settings,
 				},
 			},
 			schema: chatSettingsSchema,
 		});
+
+		// `wiki_grounding` is only served by the legacy /v1 endpoint. Drop it on
+		// /v2 instead of sending a parameter the API rejects with a 400.
+		if (
+			sarvamOptions?.wiki_grounding != null &&
+			this.settings.version !== "v1"
+		) {
+			warnings.push({
+				type: "unsupported",
+				feature: "wiki_grounding",
+				details:
+					'wiki_grounding is only supported on the legacy /v1 endpoint; set version: "v1".',
+			});
+			delete sarvamOptions.wiki_grounding;
+		}
 
 		const jsonSchemaAsTool =
 			responseFormat?.type === "json" &&
@@ -172,7 +200,7 @@ export class SarvamChatLanguageModel implements LanguageModelV4 {
 				path: "/chat/completions",
 				modelId: this.modelId,
 			}),
-			headers: combineHeaders(this.config.headers?.(), options.headers),
+			headers: combineSarvamHeaders(this.config.headers?.(), options.headers),
 			body: args,
 			failedResponseHandler: sarvamFailedResponseHandler,
 			successfulResponseHandler: createJsonResponseHandler(chatResponseSchema),
@@ -277,7 +305,7 @@ export class SarvamChatLanguageModel implements LanguageModelV4 {
 				path: "/chat/completions",
 				modelId: this.modelId,
 			}),
-			headers: combineHeaders(this.config.headers?.(), options.headers),
+			headers: combineSarvamHeaders(this.config.headers?.(), options.headers),
 			body: {
 				...args,
 				stream: true,
@@ -590,5 +618,38 @@ export class SarvamChatLanguageModel implements LanguageModelV4 {
 			request: { body: args },
 			response: { headers: responseHeaders },
 		};
+	}
+}
+
+/**
+ * Map the AI SDK `reasoning` call option onto Sarvam's `reasoning_effort`.
+ *
+ * `provider-default` leaves the model default in place. Sarvam has no
+ * `minimal` or `xhigh` level, so they map to the closest supported value.
+ */
+function toSarvamReasoningEffort(
+	reasoning: LanguageModelV4CallOptions["reasoning"],
+	warnings: SharedV4Warning[],
+) {
+	switch (reasoning) {
+		case undefined:
+		case "provider-default":
+			return undefined;
+		case "minimal":
+			warnings.push({
+				type: "compatibility",
+				feature: "reasoning",
+				details: 'Sarvam has no "minimal" reasoning effort; using "low".',
+			});
+			return "low";
+		case "xhigh":
+			warnings.push({
+				type: "compatibility",
+				feature: "reasoning",
+				details: 'Sarvam has no "xhigh" reasoning effort; using "max".',
+			});
+			return "max";
+		default:
+			return reasoning;
 	}
 }

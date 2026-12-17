@@ -5,12 +5,12 @@ import type {
 	Experimental_DecisionModelV4Result as DecisionModelV4Result,
 } from "@ai-sdk/provider";
 import {
-	combineHeaders,
 	createJsonResponseHandler,
 	postJsonToApi,
 } from "@ai-sdk/provider-utils";
 import type { SarvamConfig } from "../config";
 import { sarvamFailedResponseHandler } from "../error";
+import { combineSarvamHeaders } from "../utils";
 import {
 	type DecisionModelId,
 	sarvamDecisionResponseSchema,
@@ -53,7 +53,7 @@ export class SarvamDecisionModel implements DecisionModelV4 {
 				path: "/v2/systemone",
 				modelId: this.modelId,
 			}),
-			headers: combineHeaders(this.config.headers?.(), options.headers),
+			headers: combineSarvamHeaders(this.config.headers?.(), options.headers),
 			body,
 			failedResponseHandler: sarvamFailedResponseHandler,
 			successfulResponseHandler: createJsonResponseHandler(
