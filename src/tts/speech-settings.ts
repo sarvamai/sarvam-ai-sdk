@@ -50,6 +50,9 @@ export const speechOptionsSchema = lazySchema(() =>
 				output_audio_codec: outputAudioCodecSchema,
 				temperature: z.number().min(0.01).max(2),
 				dict_id: z.string(),
+				// Reference clip for voice cloning: base64 audio (providerOptions) or raw bytes
+				// (constructor settings). Without this key, zod would strip it from the options.
+				ref_audio: z.union([z.string(), z.instanceof(Uint8Array)]),
 			})
 			.partial(),
 	),
@@ -64,6 +67,9 @@ export type SpeechSettings<
 > = {
 	/**
 	 * The speaker voice to be used for the output audio.
+	 *
+	 * Pass a saved cloned voice ID (`svc-...`) to speak in your own voice. That sends the request
+	 * to the voice cloning endpoint. `ref_audio` takes precedence over it when both are set.
 	 *
 	 * @default "shubh" for v3
 	 * @default "shubh_enhi_ads" for v4
@@ -109,6 +115,15 @@ export type SpeechSettings<
 	 * When provided, matching words in the input text will be replaced with their custom pronunciations before generating speech.
 	 */
 	dict_id?: string;
+
+	/**
+	 * A reference clip to clone the voice from, for one-off cloning without saving a voice.
+	 * Pass raw audio bytes, or base64 text in `providerOptions.sarvam`.
+	 *
+	 * WAV recommended. Max 10 MB and 15 seconds. When set, `speaker` is ignored and the request
+	 * goes to the voice cloning endpoint.
+	 */
+	ref_audio?: string | Uint8Array;
 };
 
 export const speechResponseSchema = lazySchema(() =>
@@ -116,6 +131,18 @@ export const speechResponseSchema = lazySchema(() =>
 		z.object({
 			request_id: z.string().nullish(),
 			audios: z.array(z.string()),
+		}),
+	),
+);
+
+// POST /voices/clone returns the audio as `audio_b64`. `audio` is the older name, still
+// accepted for compatibility, so both are read.
+export const cloneSpeechResponseSchema = lazySchema(() =>
+	zodSchema(
+		z.object({
+			request_id: z.string().nullish(),
+			audio_b64: z.string().nullish(),
+			audio: z.string().nullish(),
 		}),
 	),
 );
