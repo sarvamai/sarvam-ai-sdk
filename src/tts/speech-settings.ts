@@ -64,7 +64,7 @@ export const outputAudioCodecSchema = z.enum([
 	"wav",
 ]);
 
-// https://docs.sarvam.ai/api-reference-docs/text-to-speech/convert
+// https://docs.sarvam.ai/api-reference/text-to-speech/convert
 export const speechOptionsSchema = z
 	.object({
 		speaker: SpeakerSchema,
