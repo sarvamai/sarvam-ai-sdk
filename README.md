@@ -124,6 +124,27 @@ const audioBuffer = Buffer.from(audio.base64, "base64");
 await writeFile("./src/transcript-test.wav", audioBuffer);
 ```
 
+### Cloned voices
+
+Speak in a voice you cloned on Sarvam, either by saved voice ID or from a reference clip:
+
+```ts
+// A saved cloned voice. IDs start with "svc-".
+await generateSpeech({
+	model: sarvam.speech("bulbul:v4-flash", "hi-IN"),
+	text: "नमस्ते",
+	voice: "svc-3f2a1c9e-...",
+});
+
+// A one-off clone from a reference clip (WAV recommended, max 10 MB and 15 s).
+await generateSpeech({
+	model: sarvam.speech("bulbul:v4-flash", "hi-IN", { ref_audio: wavBytes }),
+	text: "नमस्ते",
+});
+```
+
+A saved voice ID or a reference clip sends the request to Sarvam's voice cloning endpoint. A reference clip wins when both are set. Cloned voices allow up to 1,000 characters of text. See the [speech skill](skills/sarvam-ai-sdk-speech/SKILL.md) for every setting.
+
 ## Speech-to-Text
 
 ```ts
