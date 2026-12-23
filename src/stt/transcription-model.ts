@@ -24,7 +24,7 @@ import {
 	transcriptionResponseSchema,
 } from "./transcription-settings";
 
-// https://docs.sarvam.ai/api-reference-docs/speech-to-text/transcribe
+// https://docs.sarvam.ai/api-reference/speech-to-text/transcribe
 interface TranscriptionModelConfig extends SarvamConfig {
 	_internal?: {
 		currentDate?: () => Date;
