@@ -91,7 +91,12 @@ export class SarvamTranscriptionModel implements TranscriptionModelV3 {
 		if (sarvamOptions) {
 			Object.entries(sarvamOptions).forEach(([key, value]) => {
 				if (value !== undefined && value !== null) {
-					formData.append(key, String(value));
+					// List options (language_hints) travel as a JSON-encoded array,
+					// as the multipart API expects.
+					formData.append(
+						key,
+						Array.isArray(value) ? JSON.stringify(value) : String(value),
+					);
 				}
 			});
 		}
@@ -151,6 +156,7 @@ export class SarvamTranscriptionModel implements TranscriptionModelV3 {
 					transcript: response.transcript,
 					language_code: response.language_code,
 					language_probability: response.language_probability,
+					hint_applied: response.hint_applied ?? undefined,
 				},
 			},
 			response: {

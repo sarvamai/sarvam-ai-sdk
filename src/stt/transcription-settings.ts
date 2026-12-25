@@ -11,6 +11,7 @@ export const transcriptionProviderOptionsSchema = z.object({
 		.enum(["transcribe", "translate", "verbatim", "translit", "codemix"])
 		.nullish(),
 	with_timestamps: z.boolean().nullish(),
+	language_hints: z.array(z.string()).nullish(),
 });
 
 export type TranscriptionSettings<
@@ -36,6 +37,15 @@ export type TranscriptionSettings<
 	 * Useful for subtitle alignment and audio navigation.
 	 */
 	with_timestamps?: boolean;
+	/**
+	 * Languages the audio is likely in, e.g. `["hi-IN", "en-IN"]`.
+	 *
+	 * A hint, not a filter: the model keeps its own pick and moves to a listed
+	 * language only when that language is a very close second. Supported only
+	 * by `saaras:v4` with automatic language detection (`languageCode` unset
+	 * or `"unknown"`) — any other model or a pinned language returns a `400`.
+	 */
+	language_hints?: string[];
 };
 
 export const transcriptionResponseSchema = z.object({
@@ -43,6 +53,8 @@ export const transcriptionResponseSchema = z.object({
 	transcript: z.string(),
 	language_code: z.string().nullish(),
 	language_probability: z.number().nullish(),
+	/** Whether `language_hints` changed the transcript language. Absent when no hints were sent. */
+	hint_applied: z.boolean().nullish(),
 	timestamps: z
 		.object({
 			words: z.array(z.string()),
