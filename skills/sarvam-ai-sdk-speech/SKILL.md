@@ -33,6 +33,7 @@ console.log(text);
 
 - `sarvam.transcription(modelId, languageCode?, settings?)` — `languageCode` defaults to `"unknown"` (auto-detect).
 - `audio` accepts a `Buffer`/`Uint8Array`/`ArrayBuffer`/`Blob`. `mediaType` is inferred when not a `Blob`.
+- When calling the transcription model’s `doGenerate` directly, pass `audio` as a `Uint8Array` or a base64 string and set `mediaType` (for example, `audio/wav`). The provider decodes base64 before uploading the file.
 - `segments` is populated from the diarized transcript when present.
 
 Settings (constructor 3rd arg, or `providerOptions.sarvam`):

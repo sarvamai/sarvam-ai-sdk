@@ -4,6 +4,7 @@ import type {
 	TranscriptionModelV4Result,
 } from "@ai-sdk/provider";
 import {
+	convertBase64ToUint8Array,
 	createJsonResponseHandler,
 	parseProviderOptions,
 	postFormDataToApi,
@@ -84,8 +85,10 @@ export class SarvamTranscriptionModel implements TranscriptionModelV4 {
 				.parse(this.languageCode),
 		);
 
+		const bytes =
+			typeof audio === "string" ? convertBase64ToUint8Array(audio) : audio;
 		const blob =
-			audio instanceof Blob ? audio : new Blob([audio], { type: mediaType });
+			bytes instanceof Blob ? bytes : new Blob([bytes], { type: mediaType });
 		formData.append("file", blob);
 
 		if (sarvamOptions) {
