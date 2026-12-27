@@ -305,6 +305,7 @@ export class SarvamChatLanguageModel implements LanguageModelV3 {
 			unified: "other",
 			raw: undefined,
 		};
+		let hasFinishReason = false;
 		let usage: {
 			inputTokens: {
 				total: number | undefined;
@@ -392,6 +393,7 @@ export class SarvamChatLanguageModel implements LanguageModelV3 {
 						const choice = value.choices[0];
 
 						if (choice?.finish_reason != null) {
+							hasFinishReason = true;
 							finishReason = {
 								unified: mapFinishReason(choice.finish_reason),
 								raw: choice.finish_reason,
@@ -523,6 +525,17 @@ export class SarvamChatLanguageModel implements LanguageModelV3 {
 					},
 
 					flush(controller) {
+						if (!hasFinishReason && finishReason.unified !== "error") {
+							finishReason = { unified: "error", raw: undefined };
+							controller.enqueue({
+								type: "error",
+								error: new InvalidResponseDataError({
+									data: undefined,
+									message: "Response stream ended without a finish reason.",
+								}),
+							});
+						}
+
 						controller.enqueue({
 							type: "finish",
 							finishReason,
